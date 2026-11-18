@@ -4,7 +4,7 @@ camera:
   device_index: 0
   width: 1440
   height: 1080
-  exposure_time: 3500.0
+  exposure_time: 2500.0
   gain: 9.0
   grab_timeout_ms: 100
   acquisition_frame_rate_enable: 0
