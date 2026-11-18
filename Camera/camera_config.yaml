@@ -26,10 +26,14 @@ vision:
     hue_max: 85
     saturation_min: 60
     value_min: 160
-    min_area_px: 8.0
-    max_area_px: 100000.0
-    min_circularity: 0.65
-    min_axis_ratio: 0.65
+    min_area_px: 100.0      # 2026-11-18 实测调参：真实 LED 1069~4816 px，干扰 8~86 px
+    max_area_px: 20000.0
+    min_circularity: 0.35   # 轮廓锯齿会压低圆度，只作弱约束
+    min_axis_ratio: 0.5     # 拒绝真目标被拆开的细长碎片
+    min_fill_ratio: 0.3     # area / (pi r^2)，比周长圆度更稳（真目标实测最低 0.34）
+    min_saturated_fraction: 0.6  # LED 核心接近饱和；绿色塑料/反光只有零星亮点
+    sat_value: 200
+    open_kernel_size: 3
   enable_tracker: 1
   prediction_horizon_seconds: 5.0
   max_prediction_seconds: 10.0

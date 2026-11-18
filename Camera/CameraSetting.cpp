@@ -367,12 +367,22 @@ bool CameraConfig::load(const std::string& path) {
             if (!green["min_area_px"].empty()) green["min_area_px"] >> g.minArea;
             if (!green["min_circularity"].empty()) green["min_circularity"] >> g.minCircularity;
             if (!green["min_axis_ratio"].empty()) green["min_axis_ratio"] >> g.minAxisRatio;
+            if (!green["min_fill_ratio"].empty()) green["min_fill_ratio"] >> g.minFillRatio;
+            if (!green["min_saturated_fraction"].empty())
+                green["min_saturated_fraction"] >> g.minSaturatedFraction;
+            if (!green["sat_value"].empty()) green["sat_value"] >> g.satValue;
+            if (!green["open_kernel_size"].empty())
+                green["open_kernel_size"] >> g.openKernelSize;
             if (g.hueMin < 0 || g.hueMax > 179 || g.hueMin > g.hueMax ||
                 g.saturationMin < 0 || g.saturationMin > 255 || g.valueMin < 0 ||
                 g.valueMin > 255 || !std::isfinite(g.minArea) || g.minArea <= 0 || !std::isfinite(g.maxArea) || g.maxArea < g.minArea ||
                 !std::isfinite(g.minCircularity) || g.minCircularity <= 0 ||
                 g.minCircularity > 1 || !std::isfinite(g.minAxisRatio) ||
-                g.minAxisRatio <= 0 || g.minAxisRatio > 1) return false;
+                g.minAxisRatio <= 0 || g.minAxisRatio > 1 ||
+                !std::isfinite(g.minFillRatio) || g.minFillRatio < 0 || g.minFillRatio > 1 ||
+                !std::isfinite(g.minSaturatedFraction) || g.minSaturatedFraction < 0 ||
+                g.minSaturatedFraction > 1 || g.satValue < 0 || g.satValue > 255 ||
+                g.openKernelSize < 0 || g.openKernelSize > 31) return false;
         }
         if (!visionNode["enabled"].empty()) {
             int enabled = v.enabled ? 1 : 0;
