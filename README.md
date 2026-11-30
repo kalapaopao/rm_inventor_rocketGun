@@ -38,6 +38,11 @@ Docker 路线（换板/重刷系统更省事，镜像内含全部依赖）：
 
 WSL/x86 开发机调试：`./run.sh`（脚本自动处理 usbipd 挂相机、MVS 库路径）。
 
+⚠️ **`camera_intrinsics.yaml` 不在仓库里**（被 .gitignore 排除，属标定产物）。
+拉取代码后必须单独获取（问上一届要 / 队内存储），放到仓库根目录；
+否则视觉管线报 `[Calibration] loaded` 失败、只能发 TARGET=0。
+需要重新标定时用 `./run.sh --calib`（WSL）或 `build/hik_calibration/hik_calibration`。
+
 ## 服务控制（不用记 systemctl 命令）
 
 ```bash
