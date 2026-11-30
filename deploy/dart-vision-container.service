@@ -1,0 +1,38 @@
+# 飞镖视觉自启动（容器版，可选替代 dart-vision.service）
+#
+# 与裸机版 deploy/dart-vision.service 的差别：
+#   - 程序跑在 dart-vision:latest 镜像里，宿主机不需要 OpenCV/MVS；
+#   - 失去 DISPLAY=:0，只能无窗口运行（识别与串口不受影响）；
+#   - USB 权限走 --privileged，宿主机无需安装 99-ch341.rules / 99-hikrobot.rules；
+#   - 相机等待逻辑不变（run_rk3576.sh 之前的 wait_hik_camera.sh 在宿主执行不了，
+#     由容器内 ExecStartPre 用 lsusb 轮询等价实现）。
+#
+# 安装（先 docker build 出镜像）：
+#   sudo cp deploy/dart-vision-container.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl disable dart-vision.service   # 停掉裸机版
+#   sudo systemctl enable --now dart-vision-container.service
+#
+# 回退：enable dart-vision.service 并 disable 本单元即可。
+[Unit]
+Description=Dart Rack Vision Autostart (RK3576, Docker)
+After=docker.service network.target display-manager.service
+Requires=docker.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=Tronlong
+# 等相机枚举（最多 30s），再起容器；相机没接时与裸机版一样失败重试
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 30); do lsusb | grep -q 2bdf && exit 0; sleep 1; done; exit 1'
+ExecStart=/usr/bin/docker run --rm --name dart-vision --network host --privileged \
+    -v /rm_inventor_fly/recordings:/rm_inventor_fly/recordings \
+    -v /rm_inventor_fly/MvSdkLog:/rm_inventor_fly/MvSdkLog \
+    dart-vision:latest bash tools/run_rk3576.sh
+ExecStop=/usr/bin/docker stop dart-vision
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

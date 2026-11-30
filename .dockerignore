@@ -1,0 +1,29 @@
+# 控制构建上下文体积：仓库里有数百 MB 的参考资料、录像与构建产物，
+# 全部与镜像无关；不排除的话 docker build 光传上下文就要几分钟。
+build/
+build-*/
+cmake-build-*/
+out/
+
+# 大体积参考/第三方（x64 onnxruntime、开源 PDF、旧录像）
+reference/
+third_party/
+recordings/
+calibration_images/
+MvSdkLog/
+captures/
+snapshots/
+datasets/
+runs/
+
+# 版本控制与文档（镜像里用不到）
+.git
+.gitignore
+.gitattributes
+.vscode/
+.idea/
+
+# 系统与临时文件
+*.log
+Thumbs.db
+.DS_Store
