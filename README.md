@@ -75,6 +75,37 @@ sudo systemctl start dart-vision.service
 | 视觉算法与标定 | [docs/海康相机目标识别接入方案.md](docs/海康相机目标识别接入方案.md)、[docs/标定与绿灯精调.md](docs/标定与绿灯精调.md) |
 | 部署踩坑历史 | [docs/RK3576路径修复与问题记录.md](docs/RK3576路径修复与问题记录.md) |
 
+## 脚本与部署文件全清单（tools/ 与 deploy/）
+
+**日常使用：**
+
+| 文件 | 用途 |
+|---|---|
+| `tools/dart_vision.sh` | 服务控制（status/stop/pause/start/restart/help），日常只用这一个 |
+| `tools/run_rk3576.sh` | 板端启动器：设 MVS 库路径 + 传配置。手动运行 `bash tools/run_rk3576.sh [--window|--serial-test|--rebuild]` |
+| `tools/run.sh` | **WSL/x86 开发机**专用启动器：自动 usbipd 挂相机、注入 noreset、设 /opt/MVS 路径。板子上不要用它 |
+| `tools/attach_hikrobot_camera.cmd` | Windows 侧手动把相机挂进 WSL（usbipd bind+attach，需管理员）。`run.sh` 会自动做，挂载失败时手动跑这个 |
+| `tools/docker_build.sh` / `docker_run.sh` | Docker 镜像构建 / 运行（见环境移植文档） |
+
+**调试与联调：**
+
+| 文件 | 用途 |
+|---|---|
+| `./build/Camera/show --serial-test` | 串口链路自检（PASS = 项目可发帧给电控） |
+| `tools/serial_monitor.ps1` | **PC 端模拟电控接收**：Windows 串口逐帧解码打印 TARGET/YAW + CRC 错误统计。`powershell -ExecutionPolicy Bypass -File tools\serial_monitor.ps1 -Port COM12 -Seconds 60`。没接电控时用它验证发送内容 |
+| `tools/check_serial_port.sh` | 板端串口口位就绪检查：节点存在性/读写权限/getty 占用/波特率，`-l` 做 TX-RX 短接回环。主要针对板载 UART（USB-TTL 用 `--serial-test` 更直接） |
+| `probe_camera_settings`（编译产物） | 相机寄存器探针：打印标定配置应用前后的曝光/增益/帧率，验证标定是否生效。先停服务再跑（相机独占） |
+
+**部署文件（装到系统里的一次性配置）：**
+
+| 文件 | 装到哪 | 用途 |
+|---|---|---|
+| `deploy/dart-vision.service` | `/etc/systemd/system/` | 裸机自启动单元（当前生产方式） |
+| `deploy/dart-vision-container.service` | `/etc/systemd/system/` | 容器版自启动（与上面二选一） |
+| `tools/99-hikrobot.rules` | `/etc/udev/rules.d/` | 海康相机 USB 权限（没它普通用户枚举不到相机） |
+| `tools/99-ch341.rules` | `/etc/udev/rules.d/` | CH341 USB 权限（用户态后端需要；CP2102/FT232 不需要） |
+| `tools/wait_hik_camera.sh` | 服务自动调用 | 开机后最多等 30s 让相机枚举，避免首启失败 |
+
 ## 当前状态（2026-11-30）
 
 - ✅ 串口链路全通：`libusb:ch341` 用户态后端（内核无 ch341 驱动的绕行方案），电控确认收帧
